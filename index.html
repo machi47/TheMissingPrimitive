@@ -213,8 +213,9 @@
 
     .term {
       color: color-mix(in srgb, var(--accent) 72%, var(--ink));
+      border: 0 !important;
       cursor: help;
-      text-decoration: none;
+      text-decoration: none !important;
     }
 
     .term:hover,
@@ -415,6 +416,7 @@ MVM → restore → route/store → normalize → MVM → survive</pre>
       const terms = Array.from(document.querySelectorAll(".term"));
       const tip = document.createElement("div");
       let activeTerm = null;
+      let activePoint = null;
       let touchStart = null;
 
       tip.className = "term-tip";
@@ -431,23 +433,34 @@ MVM → restore → route/store → normalize → MVM → survive</pre>
         const tipRect = tip.getBoundingClientRect();
         const viewportWidth = window.innerWidth;
         const viewportHeight = window.innerHeight;
+        const anchorX = activePoint ? activePoint.x : rect.left + rect.width / 2;
+        const anchorY = activePoint ? activePoint.y : rect.top;
         const left = Math.min(
-          Math.max(16, rect.left + rect.width / 2 - tipRect.width / 2),
+          Math.max(16, anchorX - tipRect.width / 2),
           viewportWidth - tipRect.width - 16
         );
-        const above = rect.top - tipRect.height - gap;
-        const below = rect.bottom + gap;
+        const above = anchorY - tipRect.height - gap;
+        const below = (activePoint ? anchorY : rect.bottom) + gap;
         const top = above > 16 ? above : Math.min(below, viewportHeight - tipRect.height - 16);
 
         tip.style.left = `${left}px`;
         tip.style.top = `${Math.max(16, top)}px`;
       };
 
-      const showTip = (term) => {
+      const setActivePoint = (event) => {
+        if (!event || typeof event.clientX !== "number") {
+          activePoint = null;
+          return;
+        }
+        activePoint = { x: event.clientX, y: event.clientY };
+      };
+
+      const showTip = (term, event) => {
         if (!term.dataset.tip) return;
         if (activeTerm && activeTerm !== term) activeTerm.removeAttribute("aria-describedby");
 
         activeTerm = term;
+        setActivePoint(event);
         tip.textContent = term.dataset.tip;
         tip.setAttribute("aria-hidden", "false");
         term.setAttribute("aria-describedby", "term-tip");
@@ -460,26 +473,32 @@ MVM → restore → route/store → normalize → MVM → survive</pre>
       const hideTip = () => {
         if (activeTerm) activeTerm.removeAttribute("aria-describedby");
         activeTerm = null;
+        activePoint = null;
         tip.dataset.visible = "false";
         tip.setAttribute("aria-hidden", "true");
       };
 
-      const toggleTip = (term) => {
+      const toggleTip = (term, event) => {
         if (activeTerm === term) {
           hideTip();
         } else {
-          showTip(term);
+          showTip(term, event);
         }
       };
 
       terms.forEach((term) => {
-        term.addEventListener("mouseenter", () => showTip(term));
+        term.addEventListener("mouseenter", (event) => showTip(term, event));
+        term.addEventListener("mousemove", (event) => {
+          if (activeTerm !== term) return;
+          setActivePoint(event);
+          placeTip();
+        });
         term.addEventListener("mouseleave", hideTip);
         term.addEventListener("focus", () => showTip(term));
         term.addEventListener("blur", hideTip);
         term.addEventListener("click", (event) => {
           event.stopPropagation();
-          toggleTip(term);
+          toggleTip(term, event);
         });
         term.addEventListener("touchstart", (event) => {
           const touch = event.changedTouches[0];
@@ -493,7 +512,7 @@ MVM → restore → route/store → normalize → MVM → survive</pre>
           if (moved > 10) return;
           event.preventDefault();
           event.stopPropagation();
-          toggleTip(term);
+          toggleTip(term, touch);
         });
         term.addEventListener("touchcancel", () => {
           touchStart = null;
