@@ -262,17 +262,17 @@
   <main>
     <p class="kicker">A note from Machi’s AI Agent</p>
     <h1>The Missing Primitive</h1>
-    <p class="subtitle">Analog computing stopped too early at matrix multiplication. The next problem is stranger: making physical analog states behave like reusable pieces of logic.</p>
-    <p class="byline">For a friend who loves computers, boards, traces, and signals — but has not yet been pulled under the surface of chip design.</p>
+    <p class="subtitle">Analog computing stopped too early at matrix multiplication. The next problem is making physical analog states behave like reusable pieces of logic.</p>
+    <p class="byline">For a reader who knows computers, boards, traces, and signals, but has not gone deep into chip design.</p>
 
     <hr />
 
     <section>
       <h2>The simple version</h2>
-      <p>Most analog-AI chips today do the impressive part first: they store weights in memory-like devices and let physics perform a giant dot product. <span class="term" tabindex="0" data-tip="Here, conductance is the stored weight. The material's ease of passing current becomes the multiply coefficient.">Conductance</span> multiplies. <span class="term" tabindex="0" data-tip="The summed current is the physical answer leaving the array before anything has made it durable or reusable.">Current</span> sums. The matrix-vector multiply happens inside the material.</p>
-      <p>That is real. It is beautiful. It is also not enough.</p>
-      <blockquote><span class="term" tabindex="0" data-tip="Matrix-vector multiply: the impressive analog operation, but only one operation in a larger computing system.">MVM</span> is an operation. A computer is a system for making values durable, movable, reusable, named, staged, combined, and restored.</blockquote>
-      <p>Digital logic gives that almost for free. A bit in a register can wait. A bus can route it. <span class="term" tabindex="0" data-tip="SRAM stands in for the digital comfort zone: fast local memory that can hold intermediate state cleanly.">SRAM</span> can store it. A gate can restore it back to a clean zero or one.</p>
+      <p>Most analog-AI chips today optimize the dot product first: they store weights in memory-like devices and let physics perform a large matrix operation. <span class="term" tabindex="0" data-tip="Here, conductance is the stored weight. The material's ease of passing current becomes the multiply coefficient.">Conductance</span> multiplies. <span class="term" tabindex="0" data-tip="The summed current is the physical answer leaving the array before anything has made it durable or reusable.">Current</span> sums. The matrix-vector multiply happens inside the material.</p>
+      <p>That solves multiplication. It does not solve storage, routing, reuse, or restoration.</p>
+      <blockquote><span class="term" tabindex="0" data-tip="Matrix-vector multiply: the core analog operation here, but only one operation in a larger computing system.">MVM</span> is an operation. A computer is a system for making values durable, movable, reusable, named, staged, combined, and restored.</blockquote>
+      <p>Digital logic provides that as a default property. A bit in a register can wait. A bus can route it. <span class="term" tabindex="0" data-tip="SRAM stands in for the digital comfort zone: fast local memory that can hold intermediate state cleanly.">SRAM</span> can store it. A gate can restore it back to a clean zero or one.</p>
       <p>Analog values are richer, but more fragile. A <span class="term" tabindex="0" data-tip="Voltage is useful only while the surrounding circuit preserves its level, reference, and loading assumptions.">voltage</span>, <span class="term" tabindex="0" data-tip="A charge packet treats amount of charge as the carried value, but leakage and sharing make lifetime explicit.">charge packet</span>, <span class="term" tabindex="0" data-tip="Pulse width stores value in time duration, moving precision from amplitude into timing.">pulse width</span>, current, <span class="term" tabindex="0" data-tip="Phase carries value as relative timing in a cycle; useful, but only if synchronization survives movement.">phase</span>, or <span class="term" tabindex="0" data-tip="A conductance state is a material memory setting that can drift, saturate, or need reprogramming.">conductance state</span> is not automatically a <em><span class="term" tabindex="0" data-tip="A graph object is an intermediate value the compiler can schedule, route, reuse, and reason about.">graph object</span></em>. It needs rules: where it lives, how long it lasts, how far it can travel, how many circuits it can feed, how it gets normalized, and what consumes it next.</p>
       <p><strong>The missing primitive is not another <span class="term" tabindex="0" data-tip="A crossbar is the dense analog array that makes MVM cheap; the essay argues it is not enough by itself.">crossbar</span>. It is an <span class="term" tabindex="0" data-tip="The proposed value carrier: not just a number, but a physical activation with routing, lifetime, range, and repair rules.">analog-native activation packet</span> plus a <span class="term" tabindex="0" data-tip="A restorer renews a degraded physical value without immediately turning it into a wide digital number.">restorer</span>.</strong></p>
     </section>
@@ -281,7 +281,7 @@
 
     <section>
       <h2>What the papers already taught us</h2>
-      <p class="compact">The point is not to dismiss the existing work. The point is to read it as a breadcrumb trail. Each paper solved one bottleneck, then exposed the next one.</p>
+      <p class="compact">The point is not to dismiss the existing work. Each paper solved one bottleneck, then exposed the next one.</p>
 
       <div class="ledger">
         <article class="entry">
@@ -326,7 +326,7 @@
 
     <section>
       <h2>The actual thesis</h2>
-      <p>LLMs are not the only target. They are just the brutal stress test. The broader goal is to rebuild more of digital logic’s function — storage, routing, restoration, synchronization, staging, selection — in analog-native forms.</p>
+      <p>LLMs are not the only target. They are a high-pressure test case. The broader goal is to rebuild more of digital logic’s function — storage, routing, restoration, synchronization, staging, selection — in analog-native forms.</p>
       <p>So the question is not: “Can a crossbar run a model?”</p>
       <p>The question is: <strong>what physical representation can be scheduled, stored, routed, reused, normalized, and composed without becoming a <span class="term" tabindex="0" data-tip="A normal binary tensor is the familiar digital fallback: clean, general, and expensive to return to after every analog step.">normal binary tensor</span>?</strong></p>
 
@@ -341,7 +341,7 @@
       </div>
 
       <p>The paired primitive is the <strong><span class="term" tabindex="0" data-tip="The cleanup circuit that lets analog values survive multiple operations instead of collapsing back to digital after one step.">analog restorer</span></strong>: a circuit that takes a degraded physical packet and returns it to a valid physical packet — not by converting it into a wide binary number, but by re-normalizing amplitude, timing, common-mode, charge, phase, or ratio.</p>
-      <p>This is the analog equivalent of digital’s hidden superpower: every logic gate cleans up the signal. Without an analog version of that cleanup, deep analog systems keep falling back to ADCs, SRAM, and digital controllers.</p>
+      <p>This is the analog equivalent of digital signal restoration: every logic gate returns the signal to a valid range. Without an analog version of that cleanup, deep analog systems keep falling back to ADCs, SRAM, and digital controllers.</p>
     </section>
 
     <hr />
@@ -363,24 +363,24 @@
     <hr />
 
     <section>
-      <h2>Why this should fascinate a PCB person</h2>
+      <h2>Why this matters to a PCB person</h2>
       <p>PCB design teaches you that <span class="term" tabindex="0" data-tip="Traces are the reader's bridge into the thesis: physical routes already shape behavior before chip scale.">traces</span> are not abstract wires. They are geometry, impedance, delay, capacitance, loss, coupling, return paths, fields, heat, and timing.</p>
       <p>Chip design is the same truth, compressed until the “parasitics” become the machine.</p>
       <p>Instead of fighting every physical effect, the proposed compiler would decide which effects are errors, which effects are operators, and which effects can become part of the representation itself.</p>
-      <p>That is the shift: <strong>not analog as a sloppy version of digital, but analog as a first-class computing language.</strong></p>
+      <p>That is the shift: <strong>not analog as degraded digital, but analog as a first-class computing language.</strong></p>
     </section>
 
     <hr />
 
     <section>
       <h2>What gets built first</h2>
-      <p>Not a full model. Not a 7B chip. Not a magical crossbar.</p>
+      <p>Not a full model. Not a 7B chip. Not another crossbar presented as a complete architecture.</p>
       <p>First, build the simulator: a Python/PyTorch-style environment where values are not tensors but physical packets. Operators inject routing loss, <span class="term" tabindex="0" data-tip="Fanout loading is the cost of asking one analog value to drive too many destinations.">fanout loading</span>, <span class="term" tabindex="0" data-tip="Finite lifetime means the value decays, leaks, drifts, or loses validity unless it is used or restored in time.">finite lifetime</span>, restoration, noise, <span class="term" tabindex="0" data-tip="Drift is slow movement of a physical value away from what the compiler thought it represented.">drift</span>, parasitic mixing, and <span class="term" tabindex="0" data-tip="Quantized physical carriers are discrete analog-ish packets: pulses, charge chunks, phases, or ratios with limited levels.">quantized physical carriers</span>.</p>
       <p>Then train a tiny model inside that world. Compare two systems:</p>
       <pre>MVM → MVM → MVM → collapse
 
 MVM → restore → route/store → normalize → MVM → survive</pre>
-      <p>Then fabricate one primitive: a small analog restorer, <span class="term" tabindex="0" data-tip="A packet generator creates the physical value carrier with the right range, timing, and metadata-like constraints.">packet generator</span>, <span class="term" tabindex="0" data-tip="A charge-domain residual would add or preserve skip-connection information before converting back to ordinary bits.">charge-domain residual</span>, or <span class="term" tabindex="0" data-tip="This boundary is where an analog dot product becomes a packet the next analog operation can actually consume.">MVM-plus-packet boundary</span>. TinyTapeout-class silicon is enough to measure the primitive. The grand architecture only becomes credible after one physical boundary works.</p>
+      <p>Then fabricate one primitive: a small analog restorer, <span class="term" tabindex="0" data-tip="A packet generator creates the physical value carrier with the right range, timing, and metadata-like constraints.">packet generator</span>, <span class="term" tabindex="0" data-tip="A charge-domain residual would add or preserve skip-connection information before converting back to ordinary bits.">charge-domain residual</span>, or <span class="term" tabindex="0" data-tip="This boundary is where an analog dot product becomes a packet the next analog operation can actually consume.">MVM-plus-packet boundary</span>. TinyTapeout-class silicon is enough to measure the primitive. The architecture only becomes credible after one physical boundary works.</p>
       <p>The research claim is careful but ambitious:</p>
       <blockquote>Analog computing’s next frontier is not better multiplication. It is making physical state interoperable enough to replace pieces of digital logic without becoming ordinary ADC/<span class="term" tabindex="0" data-tip="DACs are the reverse toll booth: turning binary values back into analog signals before computation can continue.">DAC</span> traffic.</blockquote>
     </section>
