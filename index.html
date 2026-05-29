@@ -170,6 +170,15 @@
 
     .primitive p:last-child { margin-bottom: 0; }
 
+    .thesis-shift {
+      margin: 36px 0;
+      padding-left: 24px;
+      border-left: 2px solid var(--accent);
+      color: #f6ecdf;
+    }
+
+    .thesis-shift p:last-child { margin-bottom: 0; }
+
     pre {
       overflow-x: auto;
       margin: 30px 0;
@@ -204,16 +213,13 @@
 
     .term {
       color: color-mix(in srgb, var(--accent) 72%, var(--ink));
-      border-bottom: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
       cursor: help;
       text-decoration: none;
-      text-underline-offset: .16em;
     }
 
     .term:hover,
     .term:focus {
       color: var(--link);
-      border-bottom-color: color-mix(in srgb, var(--link) 58%, transparent);
       outline: 0;
     }
 
@@ -306,9 +312,10 @@
 
         <article class="entry">
           <p class="label">Hardware-aware models</p>
-          <h3>They showed the model must be trained into the hardware.</h3>
+          <h3>They exposed the missing compiler layer.</h3>
           <p>IBM’s Analog Foundation Models work says off-the-shelf LLMs do not simply reach 4-bit-level performance on analog in-memory hardware because of noisy computation and strict input/output quantization constraints. Their answer is adaptation: train the model around the hardware behavior instead of pretending the hardware is perfect.<sup><a href="#ref-foundation">5</a></sup></p>
-          <p>Low-bit work such as BitNet b1.58 matters, but it is not the center of this idea. It shows weights can sometimes be extremely compressed; it does not remove the need for a stable activation representation. BitNet still keeps activations quantized separately and preserves a mostly <span class="term" tabindex="0" data-tip="A normal digital execution model still stores and moves values as conventional binary tensors between operations.">normal digital execution model</span>.<sup><a href="#ref-bitnet">6</a></sup></p>
+          <p>That is necessary today because the <span class="term" tabindex="0" data-tip="The analog IR is the compiler-facing language of packets, operators, routes, lifetimes, and restoration rules.">analog intermediate representation</span> is missing. It should not be read as the final destination. The long-term goal is not to redesign every future model around one fixed device; it is to make the device, compiler, and representation expressive enough that whole classes of models can target them.</p>
+          <p>Low-bit work such as BitNet b1.58 matters, but it is not the center of this idea. It shows model abstractions can move dramatically without destroying capability, which means the compiler space may be larger than it first appears. BitNet still keeps activations quantized separately and preserves a mostly <span class="term" tabindex="0" data-tip="A normal digital execution model still stores and moves values as conventional binary tensors between operations.">normal digital execution model</span>.<sup><a href="#ref-bitnet">6</a></sup></p>
         </article>
       </div>
     </section>
@@ -321,10 +328,14 @@
       <p>So the question is not: “Can a crossbar run a model?”</p>
       <p>The question is: <strong>what physical representation can be scheduled, stored, routed, reused, normalized, and composed without becoming a <span class="term" tabindex="0" data-tip="A normal binary tensor is the familiar digital fallback: clean, general, and expensive to return to after every analog step.">normal binary tensor</span>?</strong></p>
 
+      <div class="thesis-shift">
+        <p>A subtle distinction separates this proposal from much of today’s analog-AI research. Most current systems begin with existing neural networks and then ask how those networks can be compressed, quantized, retrained, or modified to survive a particular analog device. This proposal points the other way. The objective is to discover an analog execution substrate and an accompanying compiler layer capable of expressing entire classes of models, the way modern software targets CPUs and GPUs through LLVM, CUDA, and similar systems.</p>
+      </div>
+
       <div class="primitive">
         <p><strong>Proposed primitive:</strong> an <em><span class="term" tabindex="0" data-tip="The named missing object: a physical activation that carries both value and the constraints needed to compose it.">Analog Activation Packet</span></em>.</p>
         <p>It could be differential charge, pulse width, current ratio, phase, frequency, or another physical carrier. The packet carries a value, but also a lifetime, a route, a fanout limit, a restoration rule, and a valid operating range.</p>
-        <p>It is not “voltage as a number.” It is a physical object with <span class="term" tabindex="0" data-tip="Compiler-visible means software must see physical limits like route, lifetime, fanout, and restoration as scheduling facts.">compiler</span>-visible constraints.</p>
+        <p>It is not “voltage as a number.” It is a physical object with <span class="term" tabindex="0" data-tip="Compiler-visible means the compiler can target physical limits like route, lifetime, fanout, and restoration instead of hiding them.">compiler</span>-visible constraints.</p>
       </div>
 
       <p>The paired primitive is the <strong><span class="term" tabindex="0" data-tip="The cleanup circuit that lets analog values survive multiple operations instead of collapsing back to digital after one step.">analog restorer</span></strong>: a circuit that takes a degraded physical packet and returns it to a valid physical packet — not by converting it into a wide binary number, but by re-normalizing amplitude, timing, common-mode, charge, phase, or ratio.</p>
@@ -337,8 +348,9 @@
       <h2>The sequence-length problem</h2>
       <p>Attention is hard because history grows. Every new token wants to compare against previous state. Physically, that means memory, addressing, routing, normalization, and reuse grow with sequence length.</p>
       <p>One path is not to force full transformer attention onto physics. Architectures such as Mamba and RetNet already explore sequence models with recurrent or <span class="term" tabindex="0" data-tip="State-space structure compresses history into an evolving state, which may fit analog packets better than a growing attention table.">state-space</span> structure, aiming for linear or low-cost inference instead of attention’s expensive history table.<sup><a href="#ref-mamba">7</a></sup><sup><a href="#ref-retnet">8</a></sup></p>
-      <p>That suggests the first analog-native model should not be “any Ollama model.” It should be a subset: dense, small, non-MoE, bounded-context or recurrent/state-space, trained or adapted to the analog representation from the start.</p>
-      <p>The future compiler target is not arbitrary software. It is a new execution model:</p>
+      <p>That suggests the first demonstration should not be “any Ollama model.” It should be a defined subset: dense, small, non-MoE, bounded-context or recurrent/state-space, compiled into an analog representation whose limits are explicit.</p>
+      <p>That subset is a starting target, not the philosophy. The point is to grow toward a compiler path where model structures map into analog operators and packets without each model family being reinvented from scratch.</p>
+      <p>The first compiler target is a new execution model:</p>
       <pre>analog physical state
   → analog activation packet
   → analog operator
@@ -375,8 +387,8 @@ MVM → restore → route/store → normalize → MVM → survive</pre>
 
     <section>
       <h2>Closest prior art check</h2>
-      <p>The mechanisms are not invented from nowhere. IBM has PCM analog cores and <span class="term" tabindex="0" data-tip="Time-coded communication moves values through timing, which rhymes with packets that carry value without becoming full binary words.">time-coded communication</span>. The gain-cell attention paper has charge-to-pulse stages. Adaptive ADC work attacks conversion overhead. Hardware-aware training adapts models to imperfect substrate behavior. <span class="term" tabindex="0" data-tip="State-space models are appealing here because they reduce the pressure to store and compare an ever-growing token history.">State-space models</span> attack sequence scaling.</p>
-      <p>The synthesis here is narrower and different: <strong>define an analog intermediate representation before the final hardware exists, then co-design the hardware primitives around that IR.</strong></p>
+      <p>The mechanisms are not invented from nowhere. IBM has PCM analog cores and <span class="term" tabindex="0" data-tip="Time-coded communication moves values through timing, which rhymes with packets that carry value without becoming full binary words.">time-coded communication</span>. The gain-cell attention paper has charge-to-pulse stages. Adaptive ADC work attacks conversion overhead. Hardware-aware training adapts models to imperfect substrate behavior because the common IR layer is missing. <span class="term" tabindex="0" data-tip="State-space models are appealing here because they reduce the pressure to store and compare an ever-growing token history.">State-space models</span> attack sequence scaling.</p>
+      <p>The synthesis here is narrower and different: <strong>define an analog intermediate representation before the final hardware exists, then co-design the compiler path and hardware primitives around that IR.</strong></p>
       <p>No claim here is that the full system already exists. The claim is that the missing object is now visible enough to design around.</p>
     </section>
 
