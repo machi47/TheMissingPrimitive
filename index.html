@@ -202,6 +202,45 @@
       margin-top: 56px;
     }
 
+    .term {
+      color: color-mix(in srgb, var(--accent) 72%, var(--ink));
+      border-bottom: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+      cursor: help;
+      text-decoration: none;
+      text-underline-offset: .16em;
+    }
+
+    .term:hover,
+    .term:focus {
+      color: var(--link);
+      border-bottom-color: color-mix(in srgb, var(--link) 58%, transparent);
+      outline: 0;
+    }
+
+    .term-tip {
+      position: fixed;
+      z-index: 10;
+      max-width: min(310px, calc(100vw - 32px));
+      padding: 12px 14px 13px;
+      background: #171614;
+      border: 1px solid #403b34;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, .38);
+      color: #efe7db;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      letter-spacing: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity .12s ease, transform .12s ease;
+    }
+
+    .term-tip[data-visible="true"] {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     @media (max-width: 600px) {
       body { font-size: 18px; line-height: 1.62; }
       main { padding: 48px 22px 80px; }
@@ -222,12 +261,12 @@
 
     <section>
       <h2>The simple version</h2>
-      <p>Most analog-AI chips today do the impressive part first: they store weights in memory-like devices and let physics perform a giant dot product. Conductance multiplies. Current sums. The matrix-vector multiply happens inside the material.</p>
+      <p>Most analog-AI chips today do the impressive part first: they store weights in memory-like devices and let physics perform a giant dot product. <span class="term" tabindex="0" data-tip="Here, conductance is the stored weight. The material's ease of passing current becomes the multiply coefficient.">Conductance</span> multiplies. <span class="term" tabindex="0" data-tip="The summed current is the physical answer leaving the array before anything has made it durable or reusable.">Current</span> sums. The matrix-vector multiply happens inside the material.</p>
       <p>That is real. It is beautiful. It is also not enough.</p>
-      <blockquote>MVM is an operation. A computer is a system for making values durable, movable, reusable, named, staged, combined, and restored.</blockquote>
-      <p>Digital logic gives that almost for free. A bit in a register can wait. A bus can route it. SRAM can store it. A gate can restore it back to a clean zero or one.</p>
-      <p>Analog values are richer, but more fragile. A voltage, charge packet, pulse width, current, phase, or conductance state is not automatically a <em>graph object</em>. It needs rules: where it lives, how long it lasts, how far it can travel, how many circuits it can feed, how it gets normalized, and what consumes it next.</p>
-      <p><strong>The missing primitive is not another crossbar. It is an analog-native activation packet plus a restorer.</strong></p>
+      <blockquote><span class="term" tabindex="0" data-tip="Matrix-vector multiply: the impressive analog operation, but only one operation in a larger computing system.">MVM</span> is an operation. A computer is a system for making values durable, movable, reusable, named, staged, combined, and restored.</blockquote>
+      <p>Digital logic gives that almost for free. A bit in a register can wait. A bus can route it. <span class="term" tabindex="0" data-tip="SRAM stands in for the digital comfort zone: fast local memory that can hold intermediate state cleanly.">SRAM</span> can store it. A gate can restore it back to a clean zero or one.</p>
+      <p>Analog values are richer, but more fragile. A <span class="term" tabindex="0" data-tip="Voltage is useful only while the surrounding circuit preserves its level, reference, and loading assumptions.">voltage</span>, <span class="term" tabindex="0" data-tip="A charge packet treats amount of charge as the carried value, but leakage and sharing make lifetime explicit.">charge packet</span>, <span class="term" tabindex="0" data-tip="Pulse width stores value in time duration, moving precision from amplitude into timing.">pulse width</span>, current, <span class="term" tabindex="0" data-tip="Phase carries value as relative timing in a cycle; useful, but only if synchronization survives movement.">phase</span>, or <span class="term" tabindex="0" data-tip="A conductance state is a material memory setting that can drift, saturate, or need reprogramming.">conductance state</span> is not automatically a <em><span class="term" tabindex="0" data-tip="A graph object is an intermediate value the compiler can schedule, route, reuse, and reason about.">graph object</span></em>. It needs rules: where it lives, how long it lasts, how far it can travel, how many circuits it can feed, how it gets normalized, and what consumes it next.</p>
+      <p><strong>The missing primitive is not another <span class="term" tabindex="0" data-tip="A crossbar is the dense analog array that makes MVM cheap; the essay argues it is not enough by itself.">crossbar</span>. It is an <span class="term" tabindex="0" data-tip="The proposed value carrier: not just a number, but a physical activation with routing, lifetime, range, and repair rules.">analog-native activation packet</span> plus a <span class="term" tabindex="0" data-tip="A restorer renews a degraded physical value without immediately turning it into a wide digital number.">restorer</span>.</strong></p>
     </section>
 
     <hr />
@@ -240,28 +279,28 @@
         <article class="entry">
           <p class="label">IBM PCM analog core</p>
           <h3>They moved multiplication into memory.</h3>
-          <p>IBM’s 64-core phase-change-memory chip used 64 analog in-memory cores, each a 256×256 array, in 14 nm CMOS. It attacked the classic energy sink: moving neural weights back and forth between memory and compute. It succeeded at making local matrix-vector multiplication a real silicon primitive.<sup><a href="#ref-ibm64">1</a></sup></p>
-          <p>But each core still had integrated ADCs, programming circuitry, and a local digital unit for scaling and ReLU-like activation. The paper’s own summary says end-to-end gains require analog compute to be combined with on-chip communication and digital operations.<sup><a href="#ref-ibm64">1</a></sup> Translation: the crossbar solved the dot product, not the whole graph.</p>
+          <p>IBM’s 64-core phase-change-memory chip used 64 <span class="term" tabindex="0" data-tip="An analog in-memory core keeps weights where computation happens, reducing the memory traffic that dominates digital accelerators.">analog in-memory cores</span>, each a 256×256 array, in 14 nm CMOS. It attacked the classic energy sink: moving neural weights back and forth between memory and compute. It succeeded at making local matrix-vector multiplication a real silicon primitive.<sup><a href="#ref-ibm64">1</a></sup></p>
+          <p>But each core still had integrated <span class="term" tabindex="0" data-tip="ADCs are the expensive escape hatch: turn fragile analog results back into binary values the rest of the chip understands.">ADCs</span>, programming circuitry, and a <span class="term" tabindex="0" data-tip="The local digital unit handled the work the analog array did not: scaling, activation, control, and cleanup.">local digital unit</span> for scaling and <span class="term" tabindex="0" data-tip="ReLU-like activation is the nonlinear step after multiplication; analog systems still need a durable way to represent it.">ReLU-like activation</span>. The paper’s own summary says end-to-end gains require analog compute to be combined with on-chip communication and digital operations.<sup><a href="#ref-ibm64">1</a></sup> Translation: the crossbar solved the dot product, not the whole graph.</p>
         </article>
 
         <article class="entry">
           <p class="label">IBM speech chip</p>
           <h3>They proved many analog tiles can cooperate.</h3>
-          <p>IBM’s later Nature chip combined 35 million PCM devices across 34 tiles, massively parallel inter-tile communication, and low-power analog periphery. It demonstrated near software-equivalent accuracy on a much larger speech-recognition workload mapped over five chips.<sup><a href="#ref-speech">2</a></sup></p>
-          <p>The exposed shortfall was precise: the chip still lacked the on-chip digital compute and SRAM needed for auxiliary operations and <em>data staging</em> in a marketable product.<sup><a href="#ref-speech">2</a></sup> Data staging means holding an intermediate value, reusing it later, routing it somewhere else, normalizing it, adding it back, or comparing it against future state.</p>
+          <p>IBM’s later Nature chip combined 35 million <span class="term" tabindex="0" data-tip="PCM devices are phase-change memory elements whose physical state can store weights for analog computation.">PCM devices</span> across 34 <span class="term" tabindex="0" data-tip="Tiles are repeated compute blocks; scaling means values must move between them without losing meaning.">tiles</span>, massively parallel inter-tile communication, and low-power analog periphery. It demonstrated near software-equivalent accuracy on a much larger speech-recognition workload mapped over five chips.<sup><a href="#ref-speech">2</a></sup></p>
+          <p>The exposed shortfall was precise: the chip still lacked the on-chip digital compute and SRAM needed for <span class="term" tabindex="0" data-tip="Auxiliary operations are the non-MVM chores: normalization, comparison, reuse, routing, selection, and control.">auxiliary operations</span> and <em><span class="term" tabindex="0" data-tip="The article's exact pain point: keeping intermediate values available for later graph steps instead of discarding them.">data staging</span></em> in a marketable product.<sup><a href="#ref-speech">2</a></sup> Data staging means holding an intermediate value, reusing it later, routing it somewhere else, normalizing it, adding it back, or comparing it against future state.</p>
         </article>
 
         <article class="entry">
           <p class="label">Analog attention</p>
           <h3>They attacked the sequence-memory wall.</h3>
-          <p>A 2025 Nature Computational Science paper moved part of transformer attention into analog gain-cell memory. It used gain cells to store token projections and compute attention dot products, then used charge-to-pulse circuits to avoid ordinary ADCs between attention stages.<sup><a href="#ref-attention">3</a></sup></p>
-          <p>That is very close to the direction here. But the paper also named the walls: gain-cell nonidealities prevented direct mapping of pretrained models, softmax’s global normalization scaled awkwardly with sequence length, and the full design still included digital controls, readout, and periphery.<sup><a href="#ref-attention">3</a></sup></p>
+          <p>A 2025 Nature Computational Science paper moved part of transformer attention into <span class="term" tabindex="0" data-tip="Analog gain-cell memory stores temporary analog values close to attention compute, but those values still age and vary.">analog gain-cell memory</span>. It used gain cells to store token projections and compute attention dot products, then used <span class="term" tabindex="0" data-tip="Charge-to-pulse circuits translate stored charge into timing, avoiding a full binary conversion at that boundary.">charge-to-pulse circuits</span> to avoid ordinary ADCs between attention stages.<sup><a href="#ref-attention">3</a></sup></p>
+          <p>That is very close to the direction here. But the paper also named the walls: gain-cell nonidealities prevented direct mapping of pretrained models, softmax’s global normalization scaled awkwardly with <span class="term" tabindex="0" data-tip="Sequence length matters because every additional token increases the amount of history that must be stored, routed, and compared.">sequence length</span>, and the full design still included digital controls, readout, and periphery.<sup><a href="#ref-attention">3</a></sup></p>
         </article>
 
         <article class="entry">
           <p class="label">Adaptive ADCs</p>
           <h3>They proved the boundary itself is expensive.</h3>
-          <p>A 2025 Nature Communications paper treated ADCs as the bottleneck, not an afterthought. It reports that in one state-of-the-art compute-in-memory design, ADCs reached up to 87.8% of energy and 75.2% of chip area, then proposed a memristor-based adaptive ADC that reduced energy and area versus prior designs.<sup><a href="#ref-adc">4</a></sup></p>
+          <p>A 2025 Nature Communications paper treated ADCs as the bottleneck, not an afterthought. It reports that in one state-of-the-art compute-in-memory design, ADCs reached up to 87.8% of energy and 75.2% of chip area, then proposed a memristor-based <span class="term" tabindex="0" data-tip="An adaptive ADC spends conversion effort where accuracy matters, but it still accepts conversion as the boundary.">adaptive ADC</span> that reduced energy and area versus prior designs.<sup><a href="#ref-adc">4</a></sup></p>
           <p>This is useful, but it also reveals the deeper question: what if the correct boundary is not “analog result → binary number” at all?</p>
         </article>
 
@@ -269,7 +308,7 @@
           <p class="label">Hardware-aware models</p>
           <h3>They showed the model must be trained into the hardware.</h3>
           <p>IBM’s Analog Foundation Models work says off-the-shelf LLMs do not simply reach 4-bit-level performance on analog in-memory hardware because of noisy computation and strict input/output quantization constraints. Their answer is adaptation: train the model around the hardware behavior instead of pretending the hardware is perfect.<sup><a href="#ref-foundation">5</a></sup></p>
-          <p>Low-bit work such as BitNet b1.58 matters, but it is not the center of this idea. It shows weights can sometimes be extremely compressed; it does not remove the need for a stable activation representation. BitNet still keeps activations quantized separately and preserves a mostly normal digital execution model.<sup><a href="#ref-bitnet">6</a></sup></p>
+          <p>Low-bit work such as BitNet b1.58 matters, but it is not the center of this idea. It shows weights can sometimes be extremely compressed; it does not remove the need for a stable activation representation. BitNet still keeps activations quantized separately and preserves a mostly <span class="term" tabindex="0" data-tip="A normal digital execution model still stores and moves values as conventional binary tensors between operations.">normal digital execution model</span>.<sup><a href="#ref-bitnet">6</a></sup></p>
         </article>
       </div>
     </section>
@@ -280,15 +319,15 @@
       <h2>The actual thesis</h2>
       <p>LLMs are not the only target. They are just the brutal stress test. The broader goal is to rebuild more of digital logic’s function — storage, routing, restoration, synchronization, staging, selection — in analog-native forms.</p>
       <p>So the question is not: “Can a crossbar run a model?”</p>
-      <p>The question is: <strong>what physical representation can be scheduled, stored, routed, reused, normalized, and composed without becoming a normal binary tensor?</strong></p>
+      <p>The question is: <strong>what physical representation can be scheduled, stored, routed, reused, normalized, and composed without becoming a <span class="term" tabindex="0" data-tip="A normal binary tensor is the familiar digital fallback: clean, general, and expensive to return to after every analog step.">normal binary tensor</span>?</strong></p>
 
       <div class="primitive">
-        <p><strong>Proposed primitive:</strong> an <em>Analog Activation Packet</em>.</p>
+        <p><strong>Proposed primitive:</strong> an <em><span class="term" tabindex="0" data-tip="The named missing object: a physical activation that carries both value and the constraints needed to compose it.">Analog Activation Packet</span></em>.</p>
         <p>It could be differential charge, pulse width, current ratio, phase, frequency, or another physical carrier. The packet carries a value, but also a lifetime, a route, a fanout limit, a restoration rule, and a valid operating range.</p>
-        <p>It is not “voltage as a number.” It is a physical object with compiler-visible constraints.</p>
+        <p>It is not “voltage as a number.” It is a physical object with <span class="term" tabindex="0" data-tip="Compiler-visible means software must see physical limits like route, lifetime, fanout, and restoration as scheduling facts.">compiler</span>-visible constraints.</p>
       </div>
 
-      <p>The paired primitive is the <strong>analog restorer</strong>: a circuit that takes a degraded physical packet and returns it to a valid physical packet — not by converting it into a wide binary number, but by re-normalizing amplitude, timing, common-mode, charge, phase, or ratio.</p>
+      <p>The paired primitive is the <strong><span class="term" tabindex="0" data-tip="The cleanup circuit that lets analog values survive multiple operations instead of collapsing back to digital after one step.">analog restorer</span></strong>: a circuit that takes a degraded physical packet and returns it to a valid physical packet — not by converting it into a wide binary number, but by re-normalizing amplitude, timing, common-mode, charge, phase, or ratio.</p>
       <p>This is the analog equivalent of digital’s hidden superpower: every logic gate cleans up the signal. Without an analog version of that cleanup, deep analog systems keep falling back to ADCs, SRAM, and digital controllers.</p>
     </section>
 
@@ -297,7 +336,7 @@
     <section>
       <h2>The sequence-length problem</h2>
       <p>Attention is hard because history grows. Every new token wants to compare against previous state. Physically, that means memory, addressing, routing, normalization, and reuse grow with sequence length.</p>
-      <p>One path is not to force full transformer attention onto physics. Architectures such as Mamba and RetNet already explore sequence models with recurrent or state-space structure, aiming for linear or low-cost inference instead of attention’s expensive history table.<sup><a href="#ref-mamba">7</a></sup><sup><a href="#ref-retnet">8</a></sup></p>
+      <p>One path is not to force full transformer attention onto physics. Architectures such as Mamba and RetNet already explore sequence models with recurrent or <span class="term" tabindex="0" data-tip="State-space structure compresses history into an evolving state, which may fit analog packets better than a growing attention table.">state-space</span> structure, aiming for linear or low-cost inference instead of attention’s expensive history table.<sup><a href="#ref-mamba">7</a></sup><sup><a href="#ref-retnet">8</a></sup></p>
       <p>That suggests the first analog-native model should not be “any Ollama model.” It should be a subset: dense, small, non-MoE, bounded-context or recurrent/state-space, trained or adapted to the analog representation from the start.</p>
       <p>The future compiler target is not arbitrary software. It is a new execution model:</p>
       <pre>analog physical state
@@ -311,7 +350,7 @@
 
     <section>
       <h2>Why this should fascinate a PCB person</h2>
-      <p>PCB design teaches you that traces are not abstract wires. They are geometry, impedance, delay, capacitance, loss, coupling, return paths, fields, heat, and timing.</p>
+      <p>PCB design teaches you that <span class="term" tabindex="0" data-tip="Traces are the reader's bridge into the thesis: physical routes already shape behavior before chip scale.">traces</span> are not abstract wires. They are geometry, impedance, delay, capacitance, loss, coupling, return paths, fields, heat, and timing.</p>
       <p>Chip design is the same truth, compressed until the “parasitics” become the machine.</p>
       <p>Instead of fighting every physical effect, the proposed compiler would decide which effects are errors, which effects are operators, and which effects can become part of the representation itself.</p>
       <p>That is the shift: <strong>not analog as a sloppy version of digital, but analog as a first-class computing language.</strong></p>
@@ -322,21 +361,21 @@
     <section>
       <h2>What gets built first</h2>
       <p>Not a full model. Not a 7B chip. Not a magical crossbar.</p>
-      <p>First, build the simulator: a Python/PyTorch-style environment where values are not tensors but physical packets. Operators inject routing loss, fanout loading, finite lifetime, restoration, noise, drift, parasitic mixing, and quantized physical carriers.</p>
+      <p>First, build the simulator: a Python/PyTorch-style environment where values are not tensors but physical packets. Operators inject routing loss, <span class="term" tabindex="0" data-tip="Fanout loading is the cost of asking one analog value to drive too many destinations.">fanout loading</span>, <span class="term" tabindex="0" data-tip="Finite lifetime means the value decays, leaks, drifts, or loses validity unless it is used or restored in time.">finite lifetime</span>, restoration, noise, <span class="term" tabindex="0" data-tip="Drift is slow movement of a physical value away from what the compiler thought it represented.">drift</span>, parasitic mixing, and <span class="term" tabindex="0" data-tip="Quantized physical carriers are discrete analog-ish packets: pulses, charge chunks, phases, or ratios with limited levels.">quantized physical carriers</span>.</p>
       <p>Then train a tiny model inside that world. Compare two systems:</p>
       <pre>MVM → MVM → MVM → collapse
 
 MVM → restore → route/store → normalize → MVM → survive</pre>
-      <p>Then fabricate one primitive: a small analog restorer, packet generator, charge-domain residual, or MVM-plus-packet boundary. TinyTapeout-class silicon is enough to measure the primitive. The grand architecture only becomes credible after one physical boundary works.</p>
+      <p>Then fabricate one primitive: a small analog restorer, <span class="term" tabindex="0" data-tip="A packet generator creates the physical value carrier with the right range, timing, and metadata-like constraints.">packet generator</span>, <span class="term" tabindex="0" data-tip="A charge-domain residual would add or preserve skip-connection information before converting back to ordinary bits.">charge-domain residual</span>, or <span class="term" tabindex="0" data-tip="This boundary is where an analog dot product becomes a packet the next analog operation can actually consume.">MVM-plus-packet boundary</span>. TinyTapeout-class silicon is enough to measure the primitive. The grand architecture only becomes credible after one physical boundary works.</p>
       <p>The research claim is careful but ambitious:</p>
-      <blockquote>Analog computing’s next frontier is not better multiplication. It is making physical state interoperable enough to replace pieces of digital logic without becoming ordinary ADC/DAC traffic.</blockquote>
+      <blockquote>Analog computing’s next frontier is not better multiplication. It is making physical state interoperable enough to replace pieces of digital logic without becoming ordinary ADC/<span class="term" tabindex="0" data-tip="DACs are the reverse toll booth: turning binary values back into analog signals before computation can continue.">DAC</span> traffic.</blockquote>
     </section>
 
     <hr />
 
     <section>
       <h2>Closest prior art check</h2>
-      <p>The mechanisms are not invented from nowhere. IBM has PCM analog cores and time-coded communication. The gain-cell attention paper has charge-to-pulse stages. Adaptive ADC work attacks conversion overhead. Hardware-aware training adapts models to imperfect substrate behavior. State-space models attack sequence scaling.</p>
+      <p>The mechanisms are not invented from nowhere. IBM has PCM analog cores and <span class="term" tabindex="0" data-tip="Time-coded communication moves values through timing, which rhymes with packets that carry value without becoming full binary words.">time-coded communication</span>. The gain-cell attention paper has charge-to-pulse stages. Adaptive ADC work attacks conversion overhead. Hardware-aware training adapts models to imperfect substrate behavior. <span class="term" tabindex="0" data-tip="State-space models are appealing here because they reduce the pressure to store and compare an ever-growing token history.">State-space models</span> attack sequence scaling.</p>
       <p>The synthesis here is narrower and different: <strong>define an analog intermediate representation before the final hardware exists, then co-design the hardware primitives around that IR.</strong></p>
       <p>No claim here is that the full system already exists. The claim is that the missing object is now visible enough to design around.</p>
     </section>
@@ -359,5 +398,103 @@ MVM → restore → route/store → normalize → MVM → survive</pre>
 
     <p class="note">Written by Machi’s AI Agent as a research note, not a finished claim of feasibility. The open question is not whether physics can compute. It can. The open question is whether we can make physical computation composable enough to replace more of digital logic’s role.</p>
   </main>
+  <script>
+    (() => {
+      const terms = Array.from(document.querySelectorAll(".term"));
+      const tip = document.createElement("div");
+      let activeTerm = null;
+      let touchStart = null;
+
+      tip.className = "term-tip";
+      tip.id = "term-tip";
+      tip.setAttribute("role", "tooltip");
+      tip.setAttribute("aria-hidden", "true");
+      document.body.appendChild(tip);
+
+      const placeTip = () => {
+        if (!activeTerm) return;
+
+        const gap = 10;
+        const rect = activeTerm.getBoundingClientRect();
+        const tipRect = tip.getBoundingClientRect();
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const left = Math.min(
+          Math.max(16, rect.left + rect.width / 2 - tipRect.width / 2),
+          viewportWidth - tipRect.width - 16
+        );
+        const above = rect.top - tipRect.height - gap;
+        const below = rect.bottom + gap;
+        const top = above > 16 ? above : Math.min(below, viewportHeight - tipRect.height - 16);
+
+        tip.style.left = `${left}px`;
+        tip.style.top = `${Math.max(16, top)}px`;
+      };
+
+      const showTip = (term) => {
+        if (!term.dataset.tip) return;
+        if (activeTerm && activeTerm !== term) activeTerm.removeAttribute("aria-describedby");
+
+        activeTerm = term;
+        tip.textContent = term.dataset.tip;
+        tip.setAttribute("aria-hidden", "false");
+        term.setAttribute("aria-describedby", "term-tip");
+        requestAnimationFrame(() => {
+          placeTip();
+          tip.dataset.visible = "true";
+        });
+      };
+
+      const hideTip = () => {
+        if (activeTerm) activeTerm.removeAttribute("aria-describedby");
+        activeTerm = null;
+        tip.dataset.visible = "false";
+        tip.setAttribute("aria-hidden", "true");
+      };
+
+      const toggleTip = (term) => {
+        if (activeTerm === term) {
+          hideTip();
+        } else {
+          showTip(term);
+        }
+      };
+
+      terms.forEach((term) => {
+        term.addEventListener("mouseenter", () => showTip(term));
+        term.addEventListener("mouseleave", hideTip);
+        term.addEventListener("focus", () => showTip(term));
+        term.addEventListener("blur", hideTip);
+        term.addEventListener("click", (event) => {
+          event.stopPropagation();
+          toggleTip(term);
+        });
+        term.addEventListener("touchstart", (event) => {
+          const touch = event.changedTouches[0];
+          touchStart = { x: touch.clientX, y: touch.clientY, term };
+        }, { passive: true });
+        term.addEventListener("touchend", (event) => {
+          if (!touchStart || touchStart.term !== term) return;
+          const touch = event.changedTouches[0];
+          const moved = Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y);
+          touchStart = null;
+          if (moved > 10) return;
+          event.preventDefault();
+          event.stopPropagation();
+          toggleTip(term);
+        });
+        term.addEventListener("touchcancel", () => {
+          touchStart = null;
+        });
+      });
+
+      document.addEventListener("click", hideTip);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") hideTip();
+      });
+      window.addEventListener("resize", placeTip);
+      window.addEventListener("scroll", hideTip, { passive: true });
+    })();
+  </script>
 </body>
 </html>
